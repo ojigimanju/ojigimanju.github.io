@@ -1321,7 +1321,7 @@ function realRows(s){var odds=s.odds||{},P=s.p||{},Q=s.q||{},F=s.plc||{},FX=s.pl
     return {no:n,p:Math.round(p10)/10,p10:p10,band:(PRAC&&PRAC.sport==='nar')?'':(ev>=1?'S':ev>=0.95?'A':''),line:p10?Math.ceil(10000/p10)/10:0,drop:p10?Math.ceil(9500/p10)/10:0,odds:o,ev:ev,pp:q,f:f,fx:FX[n]||0,evP:(q&&f)?q*f/100:0}})}
 function realEvals(race){var R=race.real,plan=R.plan||[30,3];
   var out=plan.map(function(mins){var at=toMin(race.time)-mins,s=R.snaps&&R.snaps[mins];
-    if(s&&(!s.late||(window.HG_PRAC&&window.HG_PRAC.date<'2026-12-31')))return {mins:s.m||mins,at:s.at,state:'ok',rows:realRows(s),snap:s};
+    if(s&&(!s.late||(window.HG_PRAC&&window.HG_PRAC.date<'2026-12-31'))){var pre=mins===30&&!(((R.result||toMin(NOW)>=toMin(race.time)))&&!(R.plan||[]).some(function(m){return m!==30&&R.snaps[m]&&!R.snaps[m].late})),s2=pre?{at:s.at,odds:s.odds,p:s.p}:s;return {mins:s.m||mins,at:s.at,state:'ok',pre:pre,rows:realRows(s2),snap:s2}}
     if(s)return {mins:mins,at:s.at,state:'fail',late:true}; 
     if(at>toMin(NOW)&&!R.result)return {mins:mins,at:toHM(at),state:'yet'};
     return {mins:mins,at:toHM(at),state:'fail'}}),ok=out.filter(function(e){return e.state!=='fail'});
@@ -1516,6 +1516,7 @@ function topEv(rows){return rows.slice().sort(function(a,b){return (b.ev-a.ev)||
 function topP(rows){return rows.slice().sort(function(a,b){return (b.p-a.p)||(a.no-b.no)})[0]}
 function summary(race){
   var evs=evalsOf(race),last=latest(evs),res=RESULT[race.id];
+  if(last&&last.pre)return {kind:'yet',at:last.at};
   if(!last)return {kind:evs.some(function(e){return e.state==='fail'})?'fail':'yet',at:evs[0].at};
   if(!race.real&&evs[evs.length-1].state==='fail')return {kind:'fail',res:res,pick:topEv(last.rows)};
   var marks=last.rows.filter(function(r){return level(r)}),pick=topEv(last.rows);
@@ -1611,7 +1612,8 @@ function kaimeCard(race,sel,res,fin){
   var base=top.no+'番は、勝つ見込みが'+rows.length+'頭中'+pr+'位（'+top.p.toFixed(1)+'%）。'+rk+'番人気で、'+top.odds.toFixed(1)+'倍が付いています。'+(pr<rk?'人気より上と見ています。':'');
   var early=!!(fin&&fin.state==='ok'&&sel.mins!==fin.mins&&!soft);
   var kind,han,why,bet='';
-  if(failed){kind='pass';han='出せず';why='最後（発走'+fin.mins+'分前）の予想を出せませんでした。このレースの買い目はありません。'}
+  if(sel.pre){kind='wait';han='評価の前';why='評価は、発走の10分前と3分前に出します。いまは、単勝の数字だけを先に出しています。'}
+  else if(failed){kind='pass';han='出せず';why='最後（発走'+fin.mins+'分前）の予想を出せませんでした。このレースの買い目はありません。'}
   else if(early){kind='old';han=(lv?lv+'評価':'見送り')+'<small>（発走'+sel.mins+'分前の時点）</small>';
     why='これは前の予想です。この時点では、'+(lv?top.no+'番が回収期待値'+e+'%でした。':'いちばん高い'+top.no+'番でも'+e+'%でした。')+'買い目と成績は、最後（発走'+fin.mins+'分前）の予想で決めます。'}
   else if(soft){kind='wait';han='様子見';
@@ -1720,12 +1722,12 @@ function vTop(){
     kinds.map(function(k){return '<li class="'+k[3]+'">'+ico(ICO[k[0]])+'<b>'+k[1]+'</b><span class="st">'+k[2]+'</span></li>'}).join('')+
    '</ul><p class="lu-line"><b>中央競馬 '+LINEUP.jra.length+'場</b>'+LINEUP.jra.join('・')+'</p><p class="lu-line"><b>地方競馬 '+LINEUP.nar.length+'場</b>'+LINEUP.nar.join('・')+'</p></section>'+
    '<h2 class="sec-h more-h">よくある質問</h2>'+
-   '<details class="more fold2"><summary>いちばん良い使い方は？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>おじぎまんじゅうは、S評価・A評価のレースだけで勝負して、ほかのレースは見送ります。同じ見方で使うなら、下の「レースを選ぶ」から、S評価・A評価が付いたレースを見てください。予想は、発走の30分前・10分前・3分前に出し直します。いちばん新しい予想を見るのがおすすめです。</li></ul></details>'+
+   '<details class="more fold2"><summary>いちばん良い使い方は？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>おじぎまんじゅうは、S評価・A評価のレースだけで勝負して、ほかのレースは見送ります。同じ見方で使うなら、下の「レースを選ぶ」から、S評価・A評価が付いたレースを見てください。評価は、発走の10分前と3分前に出します。いちばん新しい予想を見るのがおすすめです。</li></ul></details>'+
    '<details class="more fold2"><summary>SとかAとか書いてあるけど、これは何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>回収期待値での判定です。回収期待値は、100円あたり、平均でいくら戻る見積もりかを表します。100%以上がS評価（大きく勝負）、95%以上100%未満がA評価（小さく勝負）、それより下がB評価（見送り）です。S評価・A評価を付けるのは、過去のレースで確かめが済んだ買い方だけです。</li></ul></details>'+
    '<details class="more fold2"><summary>見送りって何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>S評価・A評価が付かないレースの事です（B評価）。回収期待値が100%を下回るので、賭けないのが正解です。計算で95%以上と出ても、過去のレースで確かめが済んでいない買い方は、B評価にします。見送りのレースでも、レースの画面で「買い方ごとの回収期待値」は見られます。</li></ul></details>'+
    '<details class="more fold2"><summary>回収期待値と回収率は、どう違う？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>回収期待値は、レースの前の見積もりです（当たる見込み × オッズ）。回収率は、レースの後の結果です（払戻 ÷ 買った額）。</li></ul></details>'+
    '<details class="more fold2"><summary>机上理論値って何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>公開（2026年12月31日）より前のレースに、いまのAIモデルを当てはめて計算した結果です。その時に出した予想ではないので、実績とは分けて【参考】として出しています。</li></ul></details>'+
-   '<details class="more fold2"><summary>予想はいつ出る？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>発走の30分前・10分前・3分前の3回です。その時刻に出せなかった時は、出せた時刻の予想を出します。オッズが動くと、数字も評価も変わります。成績は、最後の予想でつけます。</li></ul></details>'+
+   '<details class="more fold2"><summary>予想はいつ出る？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>評価は、発走の10分前と3分前の2回です。30分前には、単勝の数字だけを先に出します。その時刻に出せなかった時は、出せた時刻の予想を出します。オッズが動くと、数字も評価も変わります。成績は、最後の予想でつけます。</li></ul></details>'+
    '<details class="more fold2"><summary>過去のレースの成績は、どう見ればいい？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>下の「レースを選ぶ」→「過去のレース」で、カレンダーから日を選ぶと、その日の勝負レースと結果が出ます。当サイトの公開は2026年12月31日です。それより前の成績は、現在の計算モデルを使って算出した机上値（公開の前の日について、机上で出した理論の結果）です。</li></ul></details>'+
    '<h2 class="sec-h more-h">くわしい説明</h2>'+
    '<details class="more fold2"><summary>使い方<span class="go" aria-hidden="true"></span></summary><ol class="steps">'+
@@ -2047,7 +2049,7 @@ function pickerHTML(){
     var rs=pool.filter(function(r){return r.sport===sp&&r.place===state.pk.place}).sort(function(a,b){return a.r-b.r});
     body=openPl.length?'<p class="step">場<small class="step-x">うすい字は開催の無い場。灰色は、全部のレースが終わった場</small></p>'+lineupHTML(sp,openPl,state.pk.place)+
       (rs.length?pkRaceGrid(rs,cur):'<p class="empty">'+(PRAC?PRAC.note:'この場は、予想を出していません。')+'</p>')+
-      (ASOF?'':'<p class="rnav-note">「様子見」は、最後の予想（発走3分前）の前です。変わる事があります。字の無いレースは、まだ予想の前です。灰色のレースは、発走の後です。</p>')
+      (ASOF?'':'<p class="rnav-note">「様子見」は、最後の予想（発走3分前）の前です。変わる事があります。字の無いレースは、まだ評価の前です（評価は発走の10分前から）。灰色のレースは、発走の後です。</p>')
      :'<p class="step">場</p>'+lineupHTML(sp,[],'')+'<p class="empty">'+(sel===T?'きょうは、開催がありません。':'この日は、開催がありません。')+'</p>'}
   else if(day.kind==='live')body='<p class="empty">きょうのレースは、きょうの画面で見られます。</p><a class="btn wide rowbtn" href="#top" style="text-decoration:none"><span>きょう（'+dLabel(T)+'）の画面へ</span><span class="go" aria-hidden="true"></span></a>';
   else if(day.kind==='hist'){
@@ -2089,7 +2091,7 @@ function pickerHTML_old(){
      var sm=summary(r),k=sm.kind,ev3=evalsOf(r),soft=!r.past&&r.status!=='確定'&&ev3[ev3.length-1].state==='yet',bd=k==='marks'&&sm.marks[0]?sm.marks[0].band:'',m=k==='hit'?' hit':k==='miss'?' miss':k==='marks'&&!soft?' mk':'',inner='<b>'+r.r+'R</b><small>'+r.time+'</small>'+(k==='hit'?'<i>的中</i>':k==='miss'?'<i>外れ</i>':k==='fail'?'<i class="ps">出せず</i>':(k==='marks'||k==='pass')&&soft?'<i class="ps">様子見</i>':k==='marks'?'<i>'+bd+'評価</i>':k==='pass'?'<i class="ps">見送り</i>':'');
      var dn=(!r.past&&r.status!=='発売中')?' done':'';
      return state.pk.newtab?'<a class="pkb'+m+dn+'" href="#'+RH(r.id)+'" target="_blank" rel="noopener">'+inner+'</a>':'<button type="button" class="pkb'+m+dn+(r.id===cur?' cur':'')+'" data-act="go" data-id="'+r.id+'">'+inner+'</button>'}).join('')+'</div>'+
-   (past?'':'<p class="rnav-note">「様子見」は、最後の予想（発走3分前）の前です。変わる事があります。字の無いレースは、まだ予想の前です。灰色のレースは、発走の後です。</p>')+''
+   (past?'':'<p class="rnav-note">「様子見」は、最後の予想（発走3分前）の前です。変わる事があります。字の無いレースは、まだ評価の前です（評価は発走の10分前から）。灰色のレースは、発走の後です。</p>')+''
    :LINEUP[sp]?'<p class="step">場</p>'+lineupHTML(sp,[],'')+'<p class="empty">きょうは、開催がありません。</p>':'<p class="empty">準備中です。予想を出せるようになった時に、ここへ並べます。</p>')+
    '<button type="button" class="btn wide" data-act="close">閉じる</button>';
 }
@@ -2183,7 +2185,7 @@ if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||window.HG_BOOT||{
   var h=location.hostname,GH=/\.github\.io$/.test(h),OW=h.split('.')[0];
   var RAW=(typeof window.HG_SRC==='string')?window.HG_SRC:(GH?'https://raw.githubusercontent.com/'+OW+'/'+h+'/data/':'');
   var API=(GH&&typeof window.HG_SRC!=='string')?'https://api.github.com/repos/'+OW+'/'+h+'/contents/':'';
-  var BUILD='b1231e',CUR=null,PEND=null,KEY='hg_boot',HK='hg_hand',PK='hg_patch',apiOff=0,lastPoll=0,miss=0,NET=window.HG_NET={mode:'',at:0,gen:'',build:BUILD};
+  var BUILD='b1231f',CUR=null,PEND=null,KEY='hg_boot',HK='hg_hand',PK='hg_patch',apiOff=0,lastPoll=0,miss=0,NET=window.HG_NET={mode:'',at:0,gen:'',build:BUILD};
   function todayJ(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
   function asofOf(){var m=location.hash.match(/^#race-(\w+)-[\w-]+@(\d{4}-\d{2}-\d{2})$/);return (m&&m[2]<todayJ())?(m[2]>='2026-12-31'?m[2]:'K'+m[1]+'|'+m[2]):''}
   var ASOFD=asofOf(),KKO=ASOFD.charAt(0)==='K'?ASOFD.slice(1).split('|'):null,ASD=KKO?KKO[1]:ASOFD;
