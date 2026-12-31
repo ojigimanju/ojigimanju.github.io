@@ -1176,6 +1176,31 @@ i.n{font-style:normal;display:inline-grid;place-items:center;width:20px;height:2
 .pf-desk b{font-size:17px;font-weight:900}
 .goalbox{margin-top:16px}
 </style>
+<script>
+(function(){
+  var ID='G-X6QCNNQKLT',me=false;
+  try{
+    var q=new URLSearchParams(location.search).get('me');
+    if(q==='1')localStorage.setItem('hg_me','1');
+    if(q==='0')localStorage.removeItem('hg_me');
+    me=localStorage.getItem('hg_me')==='1';
+  }catch(e){}
+  if(me||location.hostname!=='ojigimanju.github.io')return;
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments)}
+  gtag('js',new Date());
+  gtag('config',ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);
+  var last=null,t=0;
+  function send(){
+    var h=location.hash.slice(1)||'top';if(h===last)return;last=h;
+    var race=h.indexOf('race-')===0,name=race?'race_view':h==='stats'||h==='daily'?'tab_stats':h==='about'?'tab_other':'tab_top';
+    gtag('event',name,{page_title:race?'レース '+h.slice(5):{tab_stats:'成績',tab_other:'その他',tab_top:'トップ'}[name],page_location:location.origin+'/'+h});
+  }
+  function later(){clearTimeout(t);t=setTimeout(send,800)}
+  window.addEventListener('hashchange',later);later();
+})();
+</script>
 </head>
 <body>
 <div class="sheet">
@@ -2115,7 +2140,7 @@ function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTime
 function vAbout(){return '<h1 class="page-h">その他</h1>'+
  '<section class="sec"><h2 class="sec-h">ご意見</h2><ul class="rules"><li>試してほしい考え方や、このサイトの直してほしい所を受け付けるフォームを、準備中です。できたら、ここに置きます。</li><li>いただいたご意見は、週に1回まとめて読み、直すかどうかを決めます。</li></ul></section>'+
  '<section class="sec"><h2 class="sec-h">細かい決まり</h2><ul class="rules"><li>当サイトの公開は2026年12月31日です。成績の記録は、2027年1月1日からです。公開より前の成績は、現在の計算モデルを使って算出した机上値（公開の前の日について、机上で出した理論の結果）です。</li><li>オッズと結果は、主催者が発表した数字をもとにしています。まちがいが無いよう気をつけていますが、買う前に、主催者の発表で確かめてください。</li><li>予想は外れる事があります。買うかどうかは、ご自身で決めてください。</li><li>馬券を買えるのは20歳からです。</li></ul></section>'+
- '<section class="sec"><h2 class="sec-h">プライバシーポリシー</h2><ul class="rules"><li>このサイトは、名前・メールアドレスなどの個人の情報を集めていません。</li><li>自分用のメモや、打ちこんだオッズは、お使いの端末の中にだけ残ります。どこにも送りません。</li><li>このサイトは GitHub Pages に置いています。見た時の記録（時刻やIPアドレスなど）は、GitHub の決まりにしたがって扱われます。</li><li>広告や、見られた数を調べる道具を入れる時は、先にここに書きます。</li></ul></section>'+
+ '<section class="sec"><h2 class="sec-h">プライバシーポリシー</h2><ul class="rules"><li>このサイトは、名前・メールアドレスなどの個人の情報を集めていません。</li><li>自分用のメモや、打ちこんだオッズは、お使いの端末の中にだけ残ります。どこにも送りません。</li><li>このサイトは GitHub Pages に置いています。見た時の記録（時刻やIPアドレスなど）は、GitHub の決まりにしたがって扱われます。</li><li>見られた数を知るために、Google アナリティクスを使っています。Cookie を使って、見た画面、どこから来たか、スマホかパソコンか、おおまかな場所などの情報が Google に送られます。名前やメールアドレスは送りません。くわしくは <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google の説明</a> を見てください。やめたい時は <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Google のオプトアウト アドオン</a> を使えます。</li><li>広告を入れる時は、先にここに書きます。</li></ul></section>'+
  '<a class="btn wide rowbtn" href="#top" style="text-decoration:none;margin-top:16px"><span>トップへもどる</span><span class="go" aria-hidden="true"></span></a>'}
 function route(){var h=location.hash.replace(/^#/,'');var m=h.match(/^race-([\w-]+?)(?:@(\d{4}-\d{2}-\d{2}))?$/);if(m)return {v:'race',id:m[1],date:m[2]||''};if(h==='stats')return {v:'stats'};if(h==='about')return {v:'about'};if(h==='daily')return {v:'stats'};return {v:'top'}}
 function render(keepScroll){
@@ -2189,7 +2214,7 @@ if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||window.HG_BOOT||{
   var h=location.hostname,GH=/\.github\.io$/.test(h),OW=h.split('.')[0];
   var RAW=(typeof window.HG_SRC==='string')?window.HG_SRC:(GH?'https://raw.githubusercontent.com/'+OW+'/'+h+'/data/':'');
   var API=(GH&&typeof window.HG_SRC!=='string')?'https://api.github.com/repos/'+OW+'/'+h+'/contents/':'';
-  var BUILD='b1231h',CUR=null,PEND=null,KEY='hg_boot',HK='hg_hand',PK='hg_patch',apiOff=0,lastPoll=0,miss=0,NET=window.HG_NET={mode:'',at:0,gen:'',build:BUILD};
+  var BUILD='b0101a',CUR=null,PEND=null,KEY='hg_boot',HK='hg_hand',PK='hg_patch',apiOff=0,lastPoll=0,miss=0,NET=window.HG_NET={mode:'',at:0,gen:'',build:BUILD};
   function todayJ(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
   function asofOf(){var m=location.hash.match(/^#race-(\w+)-[\w-]+@(\d{4}-\d{2}-\d{2})$/);return (m&&m[2]<todayJ())?(m[2]>='2026-12-31'?m[2]:'K'+m[1]+'|'+m[2]):''}
   var ASOFD=asofOf(),KKO=ASOFD.charAt(0)==='K'?ASOFD.slice(1).split('|'):null,ASD=KKO?KKO[1]:ASOFD;
