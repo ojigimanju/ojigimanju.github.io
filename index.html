@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>おじぎまんじゅうのAI予想｜回収率で見る、競馬の予想</title>
-<meta name="description" content="おじぎまんじゅうAIの競馬予想。レースごとに回収期待値を計算して、買い目と判定を、発走の60分前・30分前・3分前に出します。外れたレースもふくめて、成績を全部のせています。">
+<meta name="description" content="おじぎまんじゅうAIの競馬予想。レースごとに回収期待値を計算して、買い目と判定を、発走の10分前と3分前に出します。外れたレースもふくめて、成績を全部のせています。">
+<link rel="canonical" href="https://ojigimanju.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="おじぎまんじゅうのAI予想｜回収率で見る、競馬の予想">
 <meta property="og:description" content="求めるのは「とにかく回収率」。レースごとの買い目と判定、過去のレースの成績を、日付ごとに見られます。">
@@ -1329,7 +1330,7 @@ function realEvals(race){var R=race.real,plan=R.plan||[30,3];
 var PLAN_HAND={};Object.keys(PLAN).forEach(function(k){PLAN_HAND[k]=1});
 
 var STAKE={S:2000,A:500,B:100};
-var NOTE_B_TXT='回収期待値が100%を下回るので、賭けないのが正解です（B評価）。';
+var NOTE_B_TXT='確かめが済んだ買い方で、回収期待値が95%に届かないので、賭けないのが正解です（B評価）。';
 RACES.forEach(function(r,idx){
   if(PLAN[r.id]||r.real)return;
   var q=rng(idx*17+3+(r.past?MIX*7919:0)),a=h32(idx*7919+MIX*104729+17),S=[],A=[],one=function(){return 1+Math.floor(q()*r.n)};
@@ -1575,7 +1576,7 @@ function xTable(race,sel,res){var sn=sel&&sel.snap;if(!sn||!sn.x||!sn.x.length)r
   var more=(sn.y&&sn.y.length)?'<details class="more fold3"><summary>2位・3位の買い目も見る（'+sn.y.length+'）<span class="go" aria-hidden="true"></span></summary><table class="tbl xt"><tbody>'+sn.y.map(function(e){return row(e,1)}).join('')+'</tbody></table></details>':'';
   return '<section class="xbox" aria-label="買い方ごとの回収期待値"><h2 class="sec-s">買い方ごとの回収期待値<small>計算上・高い順（'+sel.at+'のオッズ）</small></h2>'+
    '<table class="tbl xt"><thead><tr><th>買い方・買い目</th><th>的中確率</th><th>オッズ</th><th>回収期待値</th></tr></thead><tbody>'+sn.x.map(row).join('')+'</tbody></table>'+more+
-   '<p class="fine">いまのオッズと、このAIの見込みから計算した数字です。買い方ごとに、いちばん高い買い目を1つずつ出しています。枠複・枠単は枠の番号、ほかは馬番です。当たる見込みが低すぎる買い目は、計算のずれが大きいので外しています。確かめが済んでいるのは、ごく一部の買い方だけです。発売が始まってすぐは、オッズが大きく動くので、数字が大きく出ます。</p></section>'}
+   '<p class="fine">いまのオッズと、このAIの見込みから計算した数字です。買い方ごとに、いちばん高い買い目を1つずつ出しています。地方競馬は、単勝と複勝だけです。枠複・枠単は枠の番号、ほかは馬番です。当たる見込みが低すぎる買い目は、計算のずれが大きいので外しています。確かめが済んでいるのは、ごく一部の買い方だけです。発売が始まってすぐは、オッズが大きく動くので、数字が大きく出ます。</p></section>'}
 function pnHTML(race){var sib=RACES.filter(function(r){return dayOf(r)===dayOf(race)&&r.sport===race.sport&&r.place===race.place}).sort(function(a,b){return a.r-b.r}),si=sib.map(function(r){return r.id}).indexOf(race.id),pv=sib[si-1],nx=sib[si+1];
   if(!pv&&!nx)return '';
   return '<div class="pn">'+(pv?'<a class="btn" href="#'+RH(pv.id)+'"><span class="go left" aria-hidden="true"></span>前のレース（'+pv.r+'R）</a>':'<span></span>')+(nx?'<a class="btn" href="#'+RH(nx.id)+'">次のレース（'+nx.r+'R）<span class="go" aria-hidden="true"></span></a>':'<span></span>')+'</div>'}
@@ -1724,7 +1725,7 @@ function vTop(){
    '<h2 class="sec-h more-h">よくある質問</h2>'+
    '<details class="more fold2"><summary>いちばん良い使い方は？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>おじぎまんじゅうは、S評価・A評価のレースだけで勝負して、ほかのレースは見送ります。同じ見方で使うなら、下の「レースを選ぶ」から、S評価・A評価が付いたレースを見てください。評価は、発走の10分前と3分前に出します。いちばん新しい予想を見るのがおすすめです。</li></ul></details>'+
    '<details class="more fold2"><summary>SとかAとか書いてあるけど、これは何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>回収期待値での判定です。回収期待値は、100円あたり、平均でいくら戻る見積もりかを表します。100%以上がS評価（大きく勝負）、95%以上100%未満がA評価（小さく勝負）、それより下がB評価（見送り）です。S評価・A評価を付けるのは、過去のレースで確かめが済んだ買い方だけです。</li></ul></details>'+
-   '<details class="more fold2"><summary>見送りって何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>S評価・A評価が付かないレースの事です（B評価）。回収期待値が100%を下回るので、賭けないのが正解です。計算で95%以上と出ても、過去のレースで確かめが済んでいない買い方は、B評価にします。見送りのレースでも、レースの画面で「買い方ごとの回収期待値」は見られます。</li></ul></details>'+
+   '<details class="more fold2"><summary>見送りって何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>S評価・A評価が付かないレースの事です（B評価）。回収期待値が95%を下回る時と、計算で95%以上と出ても、過去のレースで確かめが済んでいない買い方の時です。確かめが済んでいない数字は当てにできないので、賭けないのが正解です。見送りのレースでも、レースの画面で「買い方ごとの回収期待値」は見られます。</li></ul></details>'+
    '<details class="more fold2"><summary>回収期待値と回収率は、どう違う？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>回収期待値は、レースの前の見積もりです（当たる見込み × オッズ）。回収率は、レースの後の結果です（払戻 ÷ 買った額）。</li></ul></details>'+
    '<details class="more fold2"><summary>机上理論値って何？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>公開（2026年12月31日）より前のレースに、いまのAIモデルを当てはめて計算した結果です。その時に出した予想ではないので、実績とは分けて【参考】として出しています。</li></ul></details>'+
    '<details class="more fold2"><summary>予想はいつ出る？<span class="go" aria-hidden="true"></span></summary><ul class="rules"><li>評価は、発走の10分前と3分前の2回です。30分前には、単勝の数字だけを先に出します。その時刻に出せなかった時は、出せた時刻の予想を出します。オッズが動くと、数字も評価も変わります。成績は、最後の予想でつけます。</li></ul></details>'+
@@ -1746,7 +1747,7 @@ function vTop(){
     '<div><dt>おじぎまんじゅうの買い目</dt><dd>S評価・A評価のレースで、推し馬の単勝を1点。最後の予想の前は「様子見」と出します。</dd></div>'+
     '<div><dt>勝負レース・的中</dt><dd>勝負レースは、買い目を出したレース。的中は、その馬が1着になったレースです。</dd></div>'+
     '<div><dt>机上値</dt><dd>当サイトの公開は2026年12月31日です。それより前の成績は、現在の計算モデルを使って算出した机上値（公開の前の日について、机上で出した理論の結果）です。</dd></div>'+
-    '<div><dt>予想の時刻</dt><dd>発走の60分前・30分前・3分前の3回。オッズが動くと、数字も評価も変わります。成績は、最後の予想でつけます。</dd></div>'+
+    '<div><dt>予想の時刻</dt><dd>評価は、発走の10分前と3分前の2回。30分前には、単勝の数字だけを先に出します。オッズが動くと、数字も評価も変わります。成績は、最後の予想でつけます。</dd></div>'+
    '</dl></details>'+
    '<details class="more fold2"><summary>細かい決まり<span class="go" aria-hidden="true"></span></summary><ul class="rules">'+
     '<li>成績は単勝だけ。最後の予想（発走にいちばん近い時刻の予想）の推し馬を買った場合で数えます。</li>'+
@@ -1957,7 +1958,7 @@ function deskSum(sp,pl){var ds=pastDaysOf(sp).filter(function(pd){return !isLive
   return {S:T.S,A:T.A,all:all,span:span,rate:function(o){return o.stake?Math.floor(o.ret/o.stake*100):null}}}
 function deskBox(sp,pl){var D=deskSum(sp,pl);if(!D.all.n)return '';
   var rw=function(lab,o){var r=D.rate(o);return '<tr><td>'+lab+'</td><td>'+o.n+'</td><td>'+o.win+'</td><td><b>'+(r===null?'―':r)+'</b>'+(r===null?'':'%')+'</td></tr>'};
-  return '<section class="sec desk"><h2 class="sec-h">【参考】机上理論値<small>'+D.span+(pl?'・'+pl:'')+'</small></h2><p class="fine">本AIモデルを、公開の前のレースで使った場合の机上の結果です。上の実績と収支には入れていません。'+(sp==='nar'?'地方は、当日の複勝オッズの記録が無いので、そのしぼりこみを外して数えています。いまの予想より、A評価が多く出ています。記録があるのは、2024年12月〜2025年1月、2025年10月〜2026年1月、2026年10月〜12月の一部の日です。':'')+'</p><table class="tbl"><thead><tr><th>評価</th><th>レース</th><th>的中</th><th>回収率</th></tr></thead><tbody>'+(sp==='nar'?'':rw('S評価',D.S))+rw('A評価',D.A)+'<tr class="sum">'+rw('合計',D.all).slice(4)+'</tbody></table></section>'}
+  return '<section class="sec desk"><h2 class="sec-h">【参考】机上理論値<small>'+D.span+(pl?'・'+pl:'')+'</small></h2><p class="fine">本AIモデルを、公開の前のレースで使った場合の机上の結果です。上の実績と収支には入れていません。'+(sp==='nar'?'地方は、当日の複勝オッズの記録が無いので、そのしぼりこみを外して数えています。いまの予想より、A評価が多く出ています。記録があるのは、2025年10月〜2026年1月、2026年10月〜12月の一部の日です。':'')+'</p><table class="tbl"><thead><tr><th>評価</th><th>レース</th><th>的中</th><th>回収率</th></tr></thead><tbody>'+(sp==='nar'?'':rw('S評価',D.S))+rw('A評価',D.A)+'<tr class="sum">'+rw('合計',D.all).slice(4)+'</tbody></table></section>'}
 function refBox(sp,pl){var a={n:0,win:0,ret:0},b={n:0,win:0,ret:0};
   RACES.forEach(function(r){if(r.sport!==sp||dayOf(r)!==''||r.status!=='確定'||!r.real||(pl&&r.place!==pl))return;var l=latest(evalsOf(r)),res=RESULT[r.id];if(!l||l.state!=='ok'||!res)return;
     if(summary(r).kind!=='pass')return;
@@ -2185,7 +2186,7 @@ if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||window.HG_BOOT||{
   var h=location.hostname,GH=/\.github\.io$/.test(h),OW=h.split('.')[0];
   var RAW=(typeof window.HG_SRC==='string')?window.HG_SRC:(GH?'https://raw.githubusercontent.com/'+OW+'/'+h+'/data/':'');
   var API=(GH&&typeof window.HG_SRC!=='string')?'https://api.github.com/repos/'+OW+'/'+h+'/contents/':'';
-  var BUILD='b1231f',CUR=null,PEND=null,KEY='hg_boot',HK='hg_hand',PK='hg_patch',apiOff=0,lastPoll=0,miss=0,NET=window.HG_NET={mode:'',at:0,gen:'',build:BUILD};
+  var BUILD='b1231g',CUR=null,PEND=null,KEY='hg_boot',HK='hg_hand',PK='hg_patch',apiOff=0,lastPoll=0,miss=0,NET=window.HG_NET={mode:'',at:0,gen:'',build:BUILD};
   function todayJ(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
   function asofOf(){var m=location.hash.match(/^#race-(\w+)-[\w-]+@(\d{4}-\d{2}-\d{2})$/);return (m&&m[2]<todayJ())?(m[2]>='2026-12-31'?m[2]:'K'+m[1]+'|'+m[2]):''}
   var ASOFD=asofOf(),KKO=ASOFD.charAt(0)==='K'?ASOFD.slice(1).split('|'):null,ASD=KKO?KKO[1]:ASOFD;
